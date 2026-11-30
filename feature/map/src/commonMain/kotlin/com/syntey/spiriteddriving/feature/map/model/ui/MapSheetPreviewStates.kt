@@ -2,21 +2,11 @@ package com.syntey.spiriteddriving.feature.map.model.ui
 
 import com.syntey.spiriteddriving.core.domain.coverage.FakeCoverageSource
 import com.syntey.spiriteddriving.core.domain.drive.DriveQuestion
-import com.syntey.spiriteddriving.core.domain.drive.PastDrive
-import com.syntey.spiriteddriving.core.domain.drive.Rating
 import com.syntey.spiriteddriving.core.domain.geo.GeoPoint
-import com.syntey.spiriteddriving.core.domain.geo.Length.Companion.kilometres
-import com.syntey.spiriteddriving.core.domain.geo.Length.Companion.miles
 import com.syntey.spiriteddriving.core.domain.place.FakePlaceSearch
 import com.syntey.spiriteddriving.core.domain.place.Place
-import com.syntey.spiriteddriving.core.domain.route.Budget
 import com.syntey.spiriteddriving.core.domain.route.FakeRoutePlanner
-import com.syntey.spiriteddriving.core.domain.route.RouteKind
-import com.syntey.spiriteddriving.core.domain.savedroute.FakeSavedRoutesSource
-import com.syntey.spiriteddriving.core.domain.savedroute.SavedRoute
-import com.syntey.spiriteddriving.core.domain.route.TripPlan
 import com.syntey.spiriteddriving.core.domain.savedroute.SavedRouteId
-import com.syntey.spiriteddriving.core.domain.settings.DistanceUnit
 import com.syntey.spiriteddriving.core.platform.binding.LocationAccess
 import com.syntey.spiriteddriving.core.resources.*
 import com.syntey.spiriteddriving.feature.map.ui.mapSheetScreen.ActiveSheetStep
@@ -24,7 +14,6 @@ import com.syntey.spiriteddriving.feature.map.ui.mapSheetScreen.MapSheetScreen
 import com.syntey.spiriteddriving.feature.map.ui.mapSheetScreen.MapSheetUiEvent
 import com.syntey.spiriteddriving.feature.map.ui.mapSheetScreen.MapSheetViewState
 import dev.icerock.moko.resources.desc.desc
-import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.Flow

@@ -29,7 +29,6 @@ import com.syntey.spiriteddriving.core.ui.preview.ComponentPreviews
 import com.syntey.spiriteddriving.core.ui.preview.previewIcon
 import com.syntey.spiriteddriving.core.ui.theme.AppTheme
 import com.syntey.spiriteddriving.core.ui.theme.Grid
-import com.syntey.spiriteddriving.core.ui.theme.SheetHeaderStyle
 import com.syntey.spiriteddriving.core.ui.theme.UiPlatform
 
 /**

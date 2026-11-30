@@ -5,7 +5,6 @@ import app.futured.arkitekt.crusecases.execute
 import co.touchlab.kermit.Logger
 import com.arkivanov.essenty.lifecycle.doOnCreate
 import com.syntey.spiriteddriving.core.resources.*
-import com.syntey.spiriteddriving.core.resources.LegalPages
 import com.syntey.spiriteddriving.core.ui.base.AppComponentContext
 import com.syntey.spiriteddriving.core.ui.base.ScreenComponent
 import com.syntey.spiriteddriving.feature.profile.domain.GetOpenSourceLibrariesUseCase
