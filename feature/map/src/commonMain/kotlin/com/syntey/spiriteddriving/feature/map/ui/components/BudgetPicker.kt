@@ -3,8 +3,10 @@ package com.syntey.spiriteddriving.feature.map.ui.components
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,7 +29,8 @@ import kotlinx.collections.immutable.ImmutableList
 
 /**
  * The budget above the routes: its unit and a row of chips in that unit, which scrolls sideways when they don't fit. The
- * second segment names the distance unit, [unit].
+ * second segment names the distance unit, [unit]. [contentPadding] goes inside the chip row's scroll, so the chips start
+ * in line with the title but scroll out to the edges instead of being cut off at the padding.
  */
 @Composable
 internal fun BudgetPicker(
@@ -37,9 +40,10 @@ internal fun BudgetPicker(
     onKindChange: (BudgetKind) -> Unit,
     onBudgetClick: (Budget) -> Unit,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
 ) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Grid.d2)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = Modifier.padding(contentPadding), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = stringResource(
                     if (kind == BudgetKind.Time) MR.strings.planning_budget_time else MR.strings.planning_budget_distance,
@@ -64,7 +68,7 @@ internal fun BudgetPicker(
             )
         }
         Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(contentPadding),
             horizontalArrangement = Arrangement.spacedBy(Grid.d2),
         ) {
             chips.forEach { chip ->

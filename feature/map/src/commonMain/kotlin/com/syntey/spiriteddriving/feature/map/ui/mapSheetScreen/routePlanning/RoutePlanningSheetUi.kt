@@ -116,14 +116,15 @@ internal fun RoutePlanningBody(
     val style = MapPlatformStyle.current
     val direction = LocalLayoutDirection.current
     val padding = style.sheetContentPadding
+    // Horizontal padding goes on each child, so the budget chips can scroll to the sheet's edges
+    val horizontal = PaddingValues(
+        start = padding.calculateStartPadding(direction),
+        end = padding.calculateEndPadding(direction),
+    )
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(
-                start = padding.calculateStartPadding(direction),
-                end = padding.calculateEndPadding(direction),
-                bottom = padding.calculateBottomPadding(),
-            ),
+            .padding(bottom = padding.calculateBottomPadding()),
         verticalArrangement = Arrangement.spacedBy(style.sheetSpacing),
     ) {
         BudgetPicker(
@@ -132,8 +133,9 @@ internal fun RoutePlanningBody(
             chips = planning.budgetChips,
             onKindChange = planningActions::onBudgetKindChange,
             onBudgetClick = planningActions::onBudgetClick,
+            contentPadding = horizontal,
         )
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+        Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal)) {
             when (planning.planning.status) {
                 PlanningStatus.Planning -> PlanningList()
 
@@ -176,7 +178,7 @@ internal fun RoutePlanningBody(
                 )
             }
         }
-        RoutePlanningActions(viewState = viewState, actions = actions)
+        RoutePlanningActions(viewState = viewState, actions = actions, modifier = Modifier.padding(horizontal))
     }
 }
 
