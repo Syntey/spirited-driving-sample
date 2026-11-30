@@ -1,5 +1,5 @@
 [versions]
-agp = "9.5.2"
+agp = "9.5.3"
 # @pin needed by other dependencies
 kotlin = "2.4.10"
 ksp = "2.3.14"
