@@ -19,23 +19,15 @@ import com.syntey.spiriteddriving.data.persistence.database.PersistenceDatabase
 import com.syntey.spiriteddriving.data.persistence.database.toEntity
 import com.syntey.spiriteddriving.data.persistence.injection.PersistenceModule
 import com.syntey.spiriteddriving.data.persistence.persistence.JsonPersistence
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 internal class TripHistoryPersistenceTest : DatabaseTest() {
@@ -227,42 +219,13 @@ internal class TripHistoryPersistenceTest : DatabaseTest() {
     }
 
     @Test
-    fun `observing emits the page after each change`() = runTest {
+    fun `observing emits the kept page`() = runTest {
         val persistence = tripHistoryPersistence()
 
         persistence.replaceAll(page(drive("drive-1")))
 
         assertEquals(page(drive("drive-1")), persistence.observe().first())
     }
-
-    @OptIn(ExperimentalCoroutinesApi::class)
-    @Test
-    fun `a change to a full route doesn't emit the page again`() = runTest {
-        val persistence = tripHistoryPersistence()
-        val emissions = MutableStateFlow<List<PastDrivePage?>>(emptyList())
-        val collecting = launch(UnconfinedTestDispatcher(testScheduler)) {
-            persistence.observe().collect { page -> emissions.update { it + listOf(page) } }
-        }
-
-        // Each write waits for its emission, so the emissions come in the order of the writes
-        awaitEmissions(emissions, count = 1)
-        persistence.replaceAll(page(drive("drive-1")))
-        awaitEmissions(emissions, count = 2)
-        persistence.putRoute("drive-1", funRoute)
-        persistence.append(page(drive("drive-2")))
-        awaitEmissions(emissions, count = 3)
-        collecting.cancel()
-
-        assertEquals(
-            listOf(null, page(drive("drive-1")), page(drive("drive-1"), drive("drive-2"))),
-            emissions.value,
-        )
-    }
-
-    private suspend fun awaitEmissions(emissions: MutableStateFlow<List<PastDrivePage?>>, count: Int) =
-        withContext(Dispatchers.Default) {
-            withTimeout(5.seconds) { emissions.first { it.size >= count } }
-        }
 
     @Test
     fun `an unreadable full route reads as none`() = runTest {

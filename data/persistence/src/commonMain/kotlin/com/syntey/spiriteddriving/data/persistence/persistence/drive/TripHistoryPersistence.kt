@@ -134,8 +134,8 @@ internal class TripHistoryPersistence(
         const val PAST_DRIVE_TABLE = "past_drive"
         const val META_TABLE = "trip_history_meta"
 
-        // The trip history used to be kept under these keys. They're removed on the next write and never read: the
-        // history is fetched again.
+        // The trip history used to be kept under these keys. They're never read, and removed when the history is
+        // replaced or cleared: the history is fetched again.
         val LEGACY_LIST_KEY = stringPreferencesKey("TRIP_HISTORY")
         val LEGACY_ROUTES_KEY = stringPreferencesKey("TRIP_HISTORY_ROUTES")
         val LEGACY_UNSENT_KEY = stringPreferencesKey("TRIP_HISTORY_UNSENT_RATINGS")
