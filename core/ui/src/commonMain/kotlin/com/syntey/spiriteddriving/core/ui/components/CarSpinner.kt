@@ -1,8 +1,8 @@
 package com.syntey.spiriteddriving.core.ui.components
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseInOutSine
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -20,6 +20,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,14 +32,15 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import com.syntey.spiriteddriving.core.ui.preview.ComponentPreviews
 import com.syntey.spiriteddriving.core.ui.theme.AppTheme
 import com.syntey.spiriteddriving.core.ui.theme.Grid
 
 /**
  * The app's progress indicator, the same on both platforms: a car seen from above, spinning like a drift. Each turn
- * springs to the next with a little overshoot. With reduced motion it pulses in place instead. Screen readers hear it
- * as in progress.
+ * springs softly into the next with a little overshoot, while the car breathes in and out on its own, slower beat. With
+ * reduced motion it fades in and out in place instead. Screen readers hear it as in progress.
  */
 @Composable
 fun CarSpinner(modifier: Modifier = Modifier, color: Color = LocalContentColor.current) {
@@ -51,30 +53,31 @@ fun CarSpinner(modifier: Modifier = Modifier, color: Color = LocalContentColor.c
             while (true) {
                 rotation.animateTo(
                     rotation.value + FULL_TURN,
-                    spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessLow, visibilityThreshold = 1f),
+                    spring(dampingRatio = TURN_DAMPING, stiffness = TURN_STIFFNESS, visibilityThreshold = 1f),
                 )
                 rotation.snapTo(rotation.value % FULL_TURN)
             }
         }
     }
-    // Only with reduced motion: otherwise nothing reads the pulse, and its animation would tick every frame for nothing
-    val pulse = if (reduceMotion) {
-        rememberInfiniteTransition(label = "carSpinnerPulse").animateFloat(
-            initialValue = PULSE_MIN_ALPHA,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(PULSE_DURATION_MILLIS), RepeatMode.Reverse),
-            label = "carSpinnerPulseAlpha",
-        )
-    } else {
-        null
-    }
+    // Scale with motion, alpha with reduced motion. Its beat isn't tied to the turns, so the two drift against each other
+    val pulse by rememberInfiniteTransition(label = "carSpinnerPulse").animateFloat(
+        initialValue = 1f,
+        targetValue = if (reduceMotion) PULSE_MIN_ALPHA else PULSE_MIN_SCALE,
+        animationSpec = infiniteRepeatable(
+            tween(if (reduceMotion) FADE_DURATION_MILLIS else BREATH_DURATION_MILLIS, easing = EaseInOutSine),
+            RepeatMode.Reverse,
+        ),
+        label = "carSpinnerPulseValue",
+    )
 
-    // Rotation and alpha are read in the draw phase, so the spinner doesn't recompose on every frame
+    // Rotation and pulse are read in the draw phase, so the spinner doesn't recompose on every frame
     Canvas(modifier = modifier.progressSemantics().size(Grid.d6)) {
         if (reduceMotion) {
-            drawCar(color.copy(alpha = color.alpha * (pulse?.value ?: 1f)))
+            drawCar(color.copy(alpha = color.alpha * pulse))
         } else {
-            rotate(degrees = rotation.value, pivot = center) { drawCar(color) }
+            rotate(degrees = rotation.value, pivot = center) {
+                scale(scale = pulse, pivot = center) { drawCar(color) }
+            }
         }
     }
 }
@@ -131,8 +134,14 @@ private fun Path.addWindow(
 }
 
 private const val FULL_TURN = 360f
+private const val TURN_STIFFNESS = 70f
+private const val TURN_DAMPING = 0.55f
+private const val PULSE_MIN_SCALE = 0.86f
+
+// Half a breath: shrinking takes this long, growing back as long again
+private const val BREATH_DURATION_MILLIS = 1250
 private const val PULSE_MIN_ALPHA = 0.35f
-private const val PULSE_DURATION_MILLIS = 800
+private const val FADE_DURATION_MILLIS = 800
 
 // The car's proportions as fractions of the spinner's height, from the nose (top) to the tail, and of the body's width.
 private object CarShape {
