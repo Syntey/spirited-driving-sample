@@ -16,8 +16,8 @@ interface RatingScreen {
         /** Tapped a reason chip. */
         fun onReasonClick(reason: RatingReason)
 
-        /** Tapped Done. */
-        fun onDoneClick()
+        /** Tapped Send. */
+        fun onSendClick()
 
         /** Tapped the close button in the header. */
         fun onCloseClick()
@@ -32,7 +32,7 @@ interface RatingScreen {
             fun noOpActions(): Actions = object : Actions {
                 override fun onThumbClick(thumb: Thumb) = Unit
                 override fun onReasonClick(reason: RatingReason) = Unit
-                override fun onDoneClick() = Unit
+                override fun onSendClick() = Unit
                 override fun onCloseClick() = Unit
                 override fun onNotDrivenClick() = Unit
                 override fun onReminderOfferClick() = Unit

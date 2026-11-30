@@ -49,8 +49,9 @@ behind them.
 - **A row's end says what's left to do:** the drive's own thumb, **Rate** for a fun drive from the last 7 days, or
   nothing. The thumb isn't a button, so a rating isn't changed from the list.
 - **Rate opens a sheet over the list,** with the rating step's thumbs and reasons, so several drives can be rated in a
-  row. Each tap saves the rating. It leaves out "I didn't drive it", since Delete does that here, and the route badge,
-  the attribution and the reminder offer, which belong to the map after a drive.
+  row. The rating is saved and sent when the user taps Send; closing the sheet keeps the drive's rating as it was. It
+  leaves out "I didn't drive it", since Delete does that here, and the route badge, the attribution and the reminder
+  offer, which belong to the map after a drive.
 - **Rating here ends the drive's question everywhere,** and deleting the drive that
   [Drive feedback](../drive-feedback/README.md) is asking about removes its reminder bubble and notification.
 - **The list is kept on the phone as far as it was loaded,** with the full route of each drive opened and of every

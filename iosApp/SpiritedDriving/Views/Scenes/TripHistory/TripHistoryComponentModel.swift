@@ -30,7 +30,7 @@ final class TripHistoryComponentModel {
         }
     }
 
-    /// Whether the rating sheet is shown. SwiftUI sets it to false when the sheet goes away; that closes the rating, as Done does.
+    /// Whether the rating sheet is shown. SwiftUI sets it to false when the sheet goes away; that closes the rating without sending it, as the close button does.
     var isRatingSheetPresented: Bool {
         get { viewState.ratingSheet != nil }
         set {

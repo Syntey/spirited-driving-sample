@@ -85,7 +85,7 @@ internal fun RatingRouteBadge(number: Int, modifier: Modifier = Modifier) {
 
 /**
  * Everything below the header: the thumbs, then "I didn't drive it" before a thumb is picked, or the thanks, the reason
- * chips and Done after it, with the attribution at the end. It scrolls when the sheet is shorter than its content.
+ * chips and Send after it, with the attribution at the end. It scrolls when the sheet is shorter than its content.
  */
 @Composable
 internal fun RatingStepBody(viewState: RatingViewState, actions: RatingScreen.Actions, modifier: Modifier = Modifier) {
@@ -130,8 +130,8 @@ internal fun RatingStepBody(viewState: RatingViewState, actions: RatingScreen.Ac
                 ReminderOffer(actions = actions)
             }
             AppButton(
-                text = stringResource(MR.strings.drive_feedback_done),
-                onClick = actions::onDoneClick,
+                text = stringResource(MR.strings.drive_feedback_send),
+                onClick = actions::onSendClick,
                 modifier = Modifier.fillMaxWidth(),
             )
         }

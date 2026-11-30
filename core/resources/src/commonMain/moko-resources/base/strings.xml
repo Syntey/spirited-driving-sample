@@ -314,7 +314,7 @@
     <string name="drive_feedback_not_driven">I didn\'t drive it</string>
     <string name="drive_feedback_thanks_good">Thanks! What stood out?</string>
     <string name="drive_feedback_thanks_not_good">Thanks. What didn\'t work?</string>
-    <string name="drive_feedback_done">Done</string>
+    <string name="drive_feedback_send">Send</string>
     <string name="drive_feedback_offer_title">Get a reminder after each drive</string>
     <string name="drive_feedback_offer_text">A quiet notification, no sound</string>
     <string name="drive_feedback_offer_action">Turn on</string>

@@ -25,15 +25,14 @@ import com.syntey.spiriteddriving.feature.map.ui.mapSheetScreen.MapSheetHost
 import kotlin.time.Clock
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.TimeZone
 import org.koin.core.annotation.Factory
 import org.koin.core.annotation.InjectedParam
 
 /**
- * The rating of a drive: the thumbs, the reasons, Not driven, the reminder offer and sending the rating. A step of the sheet's
- * stack, which replaces everything above the root search; closing it pops it.
+ * The rating of a drive: the thumbs, the reasons, the reminder offer, Send and Not driven. Nothing is sent until Send, so a
+ * step closed without it drops the rating. A step of the sheet's stack, which replaces everything above the root search;
+ * closing it pops it.
  */
 @Factory
 @GenerateFactory
@@ -65,9 +64,6 @@ internal class RatingComponent(
 
     private val logger = Logger.withTag("RatingComponent")
 
-    // Sends run one at a time in the order of the taps, so the last rating is the one kept (a Mutex resumes waiters in order)
-    private val sendLock = Mutex()
-
     override val viewState: StateFlow<RatingViewState> = componentState
 
     override val actions: RatingScreen.Actions = this
@@ -86,14 +82,13 @@ internal class RatingComponent(
         onError { error -> logger.e(error) { "Distance unit not observed" } }
     }
 
-    // Tapping the thumb already picked changes nothing and sends nothing
+    // Tapping the thumb already picked changes nothing
     override fun onThumbClick(thumb: Thumb) {
         val step = componentState.value.step
         if (step.rating?.thumb == thumb) return
         updateRating(Rating(thumb))
         // The reasons come below the thumbs, so a collapsed sheet opens to show them
         if (host.sheetHeight == SheetHeight.Collapsed) host.requestSheetHeight(SheetHeight.Half)
-        sendRating()
         if (step.rating == null) offerReminder()
     }
 
@@ -103,7 +98,6 @@ internal class RatingComponent(
         if (reason.thumb != rating.thumb) return
         val reasons = if (reason in rating.reasons) rating.reasons - reason else rating.reasons + reason
         updateRating(Rating(rating.thumb, reasons))
-        sendRating()
     }
 
     // Marked not driven, the question is already cleared, so the step closes without a skip
@@ -111,11 +105,9 @@ internal class RatingComponent(
         val driveId = componentState.value.step.question.driveId
         // In AppWork, as the step pops right after and the removal has to be sent through that
         appWork.launch {
-            sendLock.withLock {
-                runCatching { markNotDrivenUseCase.build(driveId) }.onFailure { error ->
-                    // Offline, the removal is sent later, so it isn't logged
-                    if (error !is OfflineException) logger.e(error) { "Drive not marked as not driven" }
-                }
+            runCatching { markNotDrivenUseCase.build(driveId) }.onFailure { error ->
+                // Offline, the removal is sent later, so it isn't logged
+                if (error !is OfflineException) logger.e(error) { "Drive not marked as not driven" }
             }
         }
         host.onStepClosed()
@@ -132,14 +124,19 @@ internal class RatingComponent(
         }
     }
 
-    override fun onDoneClick() = close()
+    // Send is shown once a thumb is picked, so the rating is there; the step pops after it is sent
+    override fun onSendClick() {
+        val step = componentState.value.step
+        val rating = step.rating ?: return
+        sendRating(step.question.driveId, rating)
+        host.onStepClosed()
+    }
 
     override fun onCloseClick() = close()
 
-    // A step closed without a thumb drops the drive's question, so it isn't asked about again
+    // A step closed without Send drops its rating and the drive's question, so it isn't asked about again
     fun close() {
-        val step = componentState.value.step
-        if (step.rating == null) skipDriveQuestion(step.question.driveId)
+        skipDriveQuestion(componentState.value.step.question.driveId)
         host.onStepClosed()
     }
 
@@ -153,27 +150,18 @@ internal class RatingComponent(
 
     private fun updateRating(rating: Rating) = updateStep { it.copy(rating = rating) }
 
-    // In AppWork, so a send isn't cancelled when the step closes right after a thumb; each send runs as it's made
-    private fun sendRating() {
-        val step = componentState.value.step
-        val rating = step.rating ?: return
-        appWork.launch {
-            sendLock.withLock {
-                runCatching { rateDriveUseCase.build(RateDriveUseCase.Args(driveId = step.question.driveId, rating = rating)) }
-                    .onFailure { error ->
-                        // Offline, the rating is sent later, so it isn't logged
-                        if (error !is OfflineException) logger.e(error) { "Rating not sent" }
-                    }
-            }
+    // In AppWork, so the send isn't cancelled when the step pops right after it
+    private fun sendRating(driveId: String, rating: Rating) = appWork.launch {
+        runCatching { rateDriveUseCase.build(RateDriveUseCase.Args(driveId = driveId, rating = rating)) }.onFailure { error ->
+            // Offline, the rating is sent later, so it isn't logged
+            if (error !is OfflineException) logger.e(error) { "Rating not sent" }
         }
     }
 
     // In AppWork, as the step pops right after and the question has to be dropped through that
     private fun skipDriveQuestion(driveId: String) = appWork.launch {
-        sendLock.withLock {
-            runCatching { skipDriveQuestionUseCase.build(driveId) }.onFailure { error ->
-                logger.e(error) { "Drive question not skipped" }
-            }
+        runCatching { skipDriveQuestionUseCase.build(driveId) }.onFailure { error ->
+            logger.e(error) { "Drive question not skipped" }
         }
     }
 

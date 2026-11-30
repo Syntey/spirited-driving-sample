@@ -63,10 +63,10 @@ behind them.
   new trip, and a sheet in the way annoys. 48 hours covers "yesterday"; a later rating says little.
 - **A due rating step takes the place of whatever is open,** planning included. A trip planned mid-drive, before the step
   is due, is the only one lost, and it's quick to plan again; keeping it made every step track whether it was handed off.
-- **The first thumb answers the question everywhere,** and each change of thumb or reason is sent at once, replacing
-  the one before. Closing the step without a thumb, or dismissing the bubble, skips it. A rating made offline, and a
-  drive marked as not driven, are kept on the drive and sent with the pending drives on the next start of the map,
-  after the drive itself is recorded.
+- **Send answers the question everywhere** and sends the rating once, with its reasons. Closing the step without Send,
+  or dismissing the bubble, skips it and drops what was picked, so a rating is never sent half picked. A rating made
+  offline, and a drive marked as not driven, are kept on the drive and sent with the pending drives on the next start
+  of the map, after the drive itself is recorded.
 - **"I didn't drive it"** drops a drive the backend never got; a recorded one is removed there, and isn't claimed at
   sign-in meanwhile.
 - **A route rated before isn't asked about again,** checked against the drives kept on this phone, as only a saved
@@ -76,7 +76,7 @@ behind them.
   a motorbike and tiring in a car. "Heavy traffic" and "Roadworks" aren't the route's fault, and having them keeps
   those drives out of "Took too long". "Maps app went another way" means the maps app left the planned roads, so the
   rating isn't held against the route ([Architecture, test cases](../../architecture.md#test-cases)). No free text.
-- **Picked thumbs and chips are amber,** as the theme gives ratings to tertiary; red stays for Done.
+- **Picked thumbs and chips are amber,** as the theme gives ratings to tertiary; red stays for Send.
 - **The bubble shows only on the collapsed search step,** and the map's padding grows by its height while it shows,
   so the map's logo and legal notice stay visible. iOS draws it as native glass, like the map buttons.
 - **The notification asks at the hand-off plus 1.2 times the planned duration,** as the planned arrival leaves out

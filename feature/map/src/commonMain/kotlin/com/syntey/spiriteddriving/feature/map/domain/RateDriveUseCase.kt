@@ -10,7 +10,7 @@ import org.koin.core.annotation.Factory
 /**
  * Keeps [Args.rating] on the drive and sends the drive as kept now. A thumb answers the question about the drive, so the
  * question is cleared and its notification cancelled. Throws `OfflineException` without a connection, leaving the rating to be
- * sent later. The UI calls it on each change of the thumb or its reasons.
+ * sent later. The UI calls it once, when the user taps Send.
  */
 @Factory
 internal class RateDriveUseCase(

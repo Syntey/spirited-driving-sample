@@ -36,7 +36,7 @@ import dev.icerock.moko.resources.desc.desc
 
 /**
  * The rating sheet over the list, shared by both platforms: its header with a close button, the thumbs, and after a thumb is
- * picked, the thanks, the reasons of that thumb and Done. It takes the height its content needs, so the sheet fits it.
+ * picked, the thanks, the reasons of that thumb and Send. It takes the height its content needs, so the sheet fits it.
  */
 @Composable
 fun RatingSheetContent(sheet: RatingSheet, actions: TripHistoryScreen.Actions, modifier: Modifier = Modifier) {
@@ -94,8 +94,8 @@ fun RatingSheetContent(sheet: RatingSheet, actions: TripHistoryScreen.Actions, m
                 }
             }
             AppButton(
-                text = stringResource(MR.strings.drive_feedback_done),
-                onClick = actions::onRatingSheetClose,
+                text = stringResource(MR.strings.drive_feedback_send),
+                onClick = actions::onRatingSendClick,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
