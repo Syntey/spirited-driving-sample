@@ -42,9 +42,9 @@ The map stays on screen while the user searches and plans. A sheet at the bottom
 5. **After the drive.** Coming back once the drive is likely over, the sheet asks how the route was
    ([Drive feedback](features/drive-feedback/README.md)). Answering or closing it returns to search.
 
-Back goes one step: from route planning or drive feedback to search, from the search for the start to where it
-opened from, from search to the map. Back on the map leaves the app
-(Android).
+Route planning and one route close with Cancel, not an X, back to the search: an X on a sheet reads as dismissing
+it, but the map's sheet stays. Back goes one step: from route planning or drive feedback to search, from the search
+for the start to where it opened from, from search to the map. Back on the map leaves the app (Android).
 
 ## Screens over the map
 

@@ -29,6 +29,7 @@ import com.syntey.spiriteddriving.core.resources.*
 import com.syntey.spiriteddriving.core.ui.components.IconAction
 import com.syntey.spiriteddriving.core.ui.components.Showcase
 import com.syntey.spiriteddriving.core.ui.components.SheetHeader
+import com.syntey.spiriteddriving.core.ui.components.SheetHeaderTextButton
 import com.syntey.spiriteddriving.core.ui.components.StateMessage
 import com.syntey.spiriteddriving.core.ui.preview.ComponentPreviews
 import com.syntey.spiriteddriving.core.ui.theme.Grid
@@ -52,17 +53,16 @@ import dev.icerock.moko.resources.compose.painterResource
 import dev.icerock.moko.resources.compose.localized
 import dev.icerock.moko.resources.compose.stringResource
 
-/** The top of a saved route's step: its name, the start's area under it and a close button. The start can't be changed. */
+/** The top of a saved route's step: its name, the start's area under it and a Cancel text button. The start can't be changed. */
 @Composable
 internal fun OneRouteHeader(oneRoute: OneRouteViewState, oneRouteActions: OneRouteScreen.Actions, modifier: Modifier = Modifier) {
     SheetHeader(
         title = oneRoute.title,
         subtitle = oneRoute.subtitle?.localized(),
-        close = IconAction(
-            icon = painterResource(MR.images.close),
-            label = stringResource(MR.strings.generic_close),
-            onClick = oneRouteActions::onCloseClick,
-        ),
+        // Cancel, not an X, as in route planning: the sheet stays, and the step goes back to the search
+        trailing = {
+            SheetHeaderTextButton(text = stringResource(MR.strings.generic_cancel), onClick = oneRouteActions::onCloseClick)
+        },
         modifier = modifier,
     )
 }
