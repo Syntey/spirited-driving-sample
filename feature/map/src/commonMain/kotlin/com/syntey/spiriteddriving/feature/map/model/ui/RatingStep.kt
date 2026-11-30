@@ -18,7 +18,7 @@ import kotlinx.collections.immutable.toImmutableList
  *
  * @property driveTime When the drive was handed off, as the step shows it: "Today, 14:20".
  * @property rating What the user picked so far; null before a thumb.
- * @property showsReminderOffer Whether the offer of the drive reminder shows above Done; set after the first thumb, once.
+ * @property showsReminderOffer Whether the offer of the drive reminder shows above Send; set after the first thumb, once.
  */
 data class RatingStep(
     val question: DriveQuestion,

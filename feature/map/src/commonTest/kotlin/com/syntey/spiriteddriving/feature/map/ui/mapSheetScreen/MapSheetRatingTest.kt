@@ -1,10 +1,12 @@
 package com.syntey.spiriteddriving.feature.map.ui.mapSheetScreen
 
+import com.syntey.spiriteddriving.core.domain.drive.Drive
 import com.syntey.spiriteddriving.core.domain.drive.FakeTripHistorySource
 import com.syntey.spiriteddriving.core.domain.drive.PastDrive
 import com.syntey.spiriteddriving.core.domain.drive.Rating
 import com.syntey.spiriteddriving.core.domain.drive.RatingReason
 import com.syntey.spiriteddriving.core.domain.drive.Thumb
+import com.syntey.spiriteddriving.core.domain.route.FakeRoutePlanner
 import com.syntey.spiriteddriving.core.domain.savedroute.FakeSavedRoutesSource
 import com.syntey.spiriteddriving.core.domain.savedroute.SavedRoute
 import com.syntey.spiriteddriving.core.platform.binding.LocationAccess
@@ -20,6 +22,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 
 class MapSheetRatingTest {
@@ -109,7 +112,8 @@ class MapSheetRatingTest {
         val trip = ratingTrip()
         trip.rating.actions.onThumbClick(Thumb.Up)
         advanceUntilIdle()
-        trip.rating.actions.onDoneClick()
+        trip.rating.actions.onSendClick()
+        advanceUntilIdle()
         trip.openDriveQuestion.set(driveQuestion(startedAgo = 15.minutes))
         returnToScreen(trip)
 
@@ -152,6 +156,45 @@ class MapSheetRatingTest {
         advanceUntilIdle()
         assertNull(trip.screen.viewState.value.ratingStep)
 
+        returnToScreen(trip)
+        assertNull(trip.screen.viewState.value.ratingStep)
+    }
+
+    @Test
+    fun `a thumb alone doesn't keep the rating`() = runTest(main.dispatcher) {
+        val trip = ratingTrip()
+
+        trip.rating.actions.onThumbClick(Thumb.Up)
+        advanceUntilIdle()
+
+        assertNull(trip.startedDrives.drives.single().rating)
+    }
+
+    @Test
+    fun `send keeps the rating with its reasons and closes the step`() = runTest(main.dispatcher) {
+        val trip = ratingTrip()
+        trip.rating.actions.onThumbClick(Thumb.Up)
+        trip.rating.actions.onReasonClick(RatingReason.CurvyRoads)
+        advanceUntilIdle()
+
+        trip.rating.actions.onSendClick()
+        advanceUntilIdle()
+
+        assertEquals(Rating(Thumb.Up, setOf(RatingReason.CurvyRoads)), trip.startedDrives.drives.single().rating)
+        assertNull(trip.screen.viewState.value.ratingStep)
+    }
+
+    @Test
+    fun `closing after a thumb drops the rating and skips its question`() = runTest(main.dispatcher) {
+        val trip = ratingTrip()
+        trip.rating.actions.onThumbClick(Thumb.Up)
+        advanceUntilIdle()
+
+        trip.rating.actions.onCloseClick()
+        advanceUntilIdle()
+
+        assertNull(trip.startedDrives.drives.single().rating)
+        assertNull(trip.screen.viewState.value.ratingStep)
         returnToScreen(trip)
         assertNull(trip.screen.viewState.value.ratingStep)
     }
@@ -223,8 +266,18 @@ class MapSheetRatingTest {
             pastDrives = pastDrives,
             driveQuestion = driveQuestion(startedAgo = 15.minutes),
             canOfferReminders = true,
+            keptDrives = listOf(keptDrive()),
         )
         advanceUntilIdle()
         return trip
     }
+
+    // The drive the question is about, kept on the phone since its hand-off
+    private fun keptDrive() = Drive(
+        id = "drive",
+        routeId = FakeRoutePlanner.Recorded.funRoutes.first().id,
+        startedAt = Clock.System.now() - 15.minutes,
+        plannedDuration = 20.minutes,
+        isRecorded = true,
+    )
 }

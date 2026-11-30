@@ -1,6 +1,7 @@
 package com.syntey.spiriteddriving.feature.map.ui.mapSheetScreen
 
 import com.syntey.spiriteddriving.core.domain.coverage.FakeCoverageSource
+import com.syntey.spiriteddriving.core.domain.drive.Drive
 import com.syntey.spiriteddriving.core.domain.drive.DriveQuestion
 import com.syntey.spiriteddriving.core.domain.drive.FakeDriveRater
 import com.syntey.spiriteddriving.core.domain.drive.FakeDriveRecorder
@@ -166,6 +167,7 @@ internal fun TestScope.mapSheetFixture(
     mapsAppResult: MapsAppResult = MapsAppResult.Opened,
     driveQuestion: DriveQuestion? = null,
     canOfferReminders: Boolean = false,
+    keptDrives: List<Drive> = emptyList(),
 ): MapSheetFixture {
     val lifecycle = TestComponentContext(useCaseDispatcher = StandardTestDispatcher(testScheduler))
     val navigation = RecordingMapSheetNavigation()
@@ -188,7 +190,7 @@ internal fun TestScope.mapSheetFixture(
     val platformAuth = FakePlatformAuth(initialUser = if (signedIn) TEST_USER else null)
     val auth = Auth(platformAuth)
     val openDriveQuestion = FakeOpenDriveQuestion(driveQuestion)
-    val startedDrives = FakeStartedDrives()
+    val startedDrives = FakeStartedDrives(keptDrives)
     val driveRecorder = FakeDriveRecorder()
     val driveSender = DriveSender(startedDrives, driveRecorder, FakeDriveRater())
     val tripHistorySource = FakeTripHistorySource(pastDrives)

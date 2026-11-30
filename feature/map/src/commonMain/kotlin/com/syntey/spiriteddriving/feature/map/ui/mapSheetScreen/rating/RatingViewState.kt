@@ -56,6 +56,6 @@ data class RatingViewState(val step: RatingStep, val distanceUnit: DistanceUnit 
             }.toImmutableList()
         }
 
-    /** The offer of the drive reminder above Done in the rating step. */
+    /** The offer of the drive reminder above Send in the rating step. */
     val showsReminderOffer: Boolean get() = step.showsReminderOffer
 }

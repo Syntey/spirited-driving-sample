@@ -25,7 +25,10 @@ interface TripHistoryScreen {
         /** Tapped a reason chip in the rating sheet. */
         fun onRatingReasonClick(reason: RatingReason)
 
-        /** Closed the rating sheet with Done, its close button, a swipe down or Back. */
+        /** Tapped Send in the rating sheet: closes it and sends the rating. */
+        fun onRatingSendClick()
+
+        /** Closed the rating sheet with its close button, a swipe down or Back: the drive keeps its rating. */
         fun onRatingSheetClose()
 
         /** Tapped a row: the drive shows on the map. */
@@ -68,6 +71,7 @@ interface TripHistoryScreen {
                 override fun onPlanNewRoutesClick(id: String) = Unit
                 override fun onRatingThumbClick(thumb: Thumb) = Unit
                 override fun onRatingReasonClick(reason: RatingReason) = Unit
+                override fun onRatingSendClick() = Unit
                 override fun onRatingSheetClose() = Unit
                 override fun onDeleteClick(id: String) = Unit
                 override fun onDeleteConfirm() = Unit

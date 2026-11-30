@@ -8,6 +8,7 @@ import com.syntey.spiriteddriving.core.domain.drive.Rating
 import com.syntey.spiriteddriving.core.domain.drive.RatingReason
 import com.syntey.spiriteddriving.core.domain.drive.Thumb
 import com.syntey.spiriteddriving.core.domain.error.OfflineException
+import com.syntey.spiriteddriving.core.domain.work.AppWork
 import com.syntey.spiriteddriving.core.resources.*
 import com.syntey.spiriteddriving.core.ui.base.AppComponentContext
 import com.syntey.spiriteddriving.core.ui.base.ScreenComponent
@@ -41,6 +42,7 @@ internal class TripHistoryComponent(
     private val deletePastDriveUseCase: DeletePastDriveUseCase,
     private val clearTripHistoryUseCase: ClearTripHistoryUseCase,
     private val ratePastDriveUseCase: RatePastDriveUseCase,
+    private val appWork: AppWork,
 ) : ScreenComponent<TripHistoryViewState, TripHistoryUiEvent, TripHistoryScreenNavigation>(
     componentContext = componentContext,
     defaultState = TripHistoryViewState(),
@@ -79,7 +81,7 @@ internal class TripHistoryComponent(
         val rating = componentState.value.ratingSheet?.rating
         // Tapping the thumb already picked changes nothing and sends nothing
         if (rating?.thumb == thumb) return
-        rateSheet(Rating(thumb))
+        pickRating(Rating(thumb))
     }
 
     // Only the reasons of the picked thumb can be picked
@@ -87,7 +89,26 @@ internal class TripHistoryComponent(
         val rating = componentState.value.ratingSheet?.rating ?: return
         if (reason.thumb != rating.thumb) return
         val reasons = if (reason in rating.reasons) rating.reasons - reason else rating.reasons + reason
-        rateSheet(Rating(rating.thumb, reasons))
+        pickRating(Rating(rating.thumb, reasons))
+    }
+
+    override fun onRatingSendClick() {
+        val state = componentState.value
+        val sheet = state.ratingSheet ?: return
+        componentState.update { it.copy(ratingSheet = null) }
+        val rating = sheet.rating
+        // Send on the drive's rating as it was changes nothing, so nothing is sent
+        val savedRating = state.page?.drives?.firstOrNull { it.id == sheet.driveId }?.rating
+        if (rating == null || rating == savedRating) return
+        // In AppWork, so the send isn't cancelled when the screen closes right after Send
+        appWork.launch {
+            runCatching {
+                ratePastDriveUseCase.build(RatePastDriveUseCase.Args(driveId = sheet.driveId, rating = rating))
+            }.onFailure { error ->
+                // Offline, the rating is sent later, so it isn't logged
+                if (error !is OfflineException) logger.e(error) { "Trip history drive not rated" }
+            }
+        }
     }
 
     override fun onRatingSheetClose() {
@@ -200,15 +221,8 @@ internal class TripHistoryComponent(
         }
     }
 
-    // Each change is kept and sent at once, as the rating step does. Each send cancels the one before, so the latest rating is
-    // the one kept.
-    private fun rateSheet(rating: Rating) {
-        val sheet = componentState.value.ratingSheet ?: return
+    private fun pickRating(rating: Rating) {
         componentState.update { it.copy(ratingSheet = it.ratingSheet?.copy(rating = rating)) }
-        ratePastDriveUseCase.execute(RatePastDriveUseCase.Args(driveId = sheet.driveId, rating = rating)) {
-            // Offline, the rating is sent later, so it isn't logged
-            onError { error -> if (error !is OfflineException) logger.e(error) { "Trip history drive not rated" } }
-        }
     }
 
     private fun restoreRow(id: String) {
