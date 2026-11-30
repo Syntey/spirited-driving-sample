@@ -15,7 +15,7 @@ object ProjectSettings {
     }
 
     object Kotlin {
-        const val JvmToolchainVersion = 17
+        const val JvmToolchainVersion = 21
 
         // Shared modules derive their package from it, see `modulePackageName`.
         const val BasePackageName = "com.syntey.spiriteddriving"
@@ -32,8 +32,8 @@ object ProjectSettings {
 
         const val ApplicationId = "com.syntey.spiriteddriving.android"
 
-        val JavaCompatibility = JavaVersion.VERSION_17
-        const val KotlinJvmTargetNum = "17"
+        val JavaCompatibility = JavaVersion.VERSION_21
+        const val KotlinJvmTargetNum = "21"
 
         object BuildTypes {
             const val Debug = "debug"

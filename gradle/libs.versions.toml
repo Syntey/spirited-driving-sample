@@ -1,5 +1,5 @@
 [versions]
-agp = "9.5.2"
+agp = "9.5.3"
 # @pin needed by other dependencies
 kotlin = "2.4.10"
 ksp = "2.3.14"
@@ -30,7 +30,7 @@ kotlinx-immutableCollections = "0.5.2"
 kotlinx-dateTime = "0.8.0"
 ktlintGradlePlugin = "14.2.0"
 ktlint = "1.8.0"
-detektGradlePlugin = "2.0.0-alpha.6"
+detektGradlePlugin = "2.0.0-alpha.7"
 composeLint = "1.6.1"
 # @pin Must be compatible with: `ksp`, and its klibs are built with Kotlin 2.4
 ktorfit = "2.7.5"

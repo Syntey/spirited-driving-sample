@@ -160,7 +160,7 @@ private fun IconButtonsPreview() = Showcase {
         horizontalArrangement = Arrangement.spacedBy(Grid.d4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CloseButton(IconAction(previewIcon(), "Close", {}))
+        CloseButton(IconAction(previewIcon(), "Close") {})
         MoreButton(onClick = {}, contentDescription = "More")
         AppIconButton(
             icon = previewIcon(),
@@ -180,7 +180,7 @@ private fun IconButtonsIosPreview() = Showcase(platform = UiPlatform.Ios) {
         horizontalArrangement = Arrangement.spacedBy(Grid.d4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CloseButton(IconAction(previewIcon(), "Close", {}))
+        CloseButton(IconAction(previewIcon(), "Close") {})
         MoreButton(onClick = {}, contentDescription = "More")
         AppIconButton(
             icon = previewIcon(),
