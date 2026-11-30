@@ -1,6 +1,5 @@
 package com.syntey.spiriteddriving.data.persistence.persistence.drive
 
-import androidx.datastore.preferences.core.stringPreferencesKey
 import co.touchlab.kermit.Logger
 import com.syntey.spiriteddriving.core.domain.drive.Drive
 import com.syntey.spiriteddriving.core.domain.drive.Rating
@@ -9,7 +8,6 @@ import com.syntey.spiriteddriving.data.persistence.database.StartedDrivesDao
 import com.syntey.spiriteddriving.data.persistence.database.toDomain
 import com.syntey.spiriteddriving.data.persistence.database.toEntity
 import com.syntey.spiriteddriving.data.persistence.injection.PersistenceJson
-import com.syntey.spiriteddriving.data.persistence.persistence.JsonPersistence
 import com.syntey.spiriteddriving.data.persistence.tools.Constants
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -20,11 +18,8 @@ import org.koin.core.annotation.Single
  * rating reads as no rating.
  */
 @Single
-internal class StartedDrivesPersistence(
-    private val jsonPersistence: JsonPersistence,
-    private val startedDrivesDao: StartedDrivesDao,
-    @PersistenceJson private val json: Json,
-) : StartedDrives {
+internal class StartedDrivesPersistence(private val startedDrivesDao: StartedDrivesDao, @PersistenceJson private val json: Json) :
+    StartedDrives {
 
     private val logger = Logger.withTag("StartedDrivesPersistence")
 
@@ -37,7 +32,6 @@ internal class StartedDrivesPersistence(
             drive.toEntity(position = 0, rating = drive.rating?.let(::encodeRating)),
             Constants.Drives.MAX_KEPT,
         )
-        jsonPersistence.delete(LEGACY_KEY)
     }
 
     override suspend fun markRecorded(id: String) {
@@ -72,10 +66,5 @@ internal class StartedDrivesPersistence(
             logger.e(error) { "Unable to decode the kept rating of a started drive" }
             null
         }
-    }
-
-    private companion object {
-        // The started drives used to be kept under this key. It's removed on the next add and never read.
-        val LEGACY_KEY = stringPreferencesKey("STARTED_DRIVES")
     }
 }

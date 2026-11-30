@@ -1,10 +1,5 @@
 package com.syntey.spiriteddriving.data.persistence.persistence.drive
 
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.emptyPreferences
-import androidx.datastore.preferences.core.stringPreferencesKey
 import com.syntey.spiriteddriving.core.domain.drive.Drive
 import com.syntey.spiriteddriving.core.domain.drive.Rating
 import com.syntey.spiriteddriving.core.domain.drive.RatingReason
@@ -12,10 +7,7 @@ import com.syntey.spiriteddriving.core.domain.drive.Thumb
 import com.syntey.spiriteddriving.data.persistence.database.DatabaseTest
 import com.syntey.spiriteddriving.data.persistence.database.PersistenceDatabase
 import com.syntey.spiriteddriving.data.persistence.injection.PersistenceModule
-import com.syntey.spiriteddriving.data.persistence.persistence.JsonPersistence
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
+import com.syntey.spiriteddriving.data.persistence.tools.Constants
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -59,7 +51,7 @@ internal class StartedDrivesPersistenceTest : DatabaseTest() {
         repeat(101) { persistence.add(sampleDrive(id = "drive-$it")) }
 
         val kept = persistence.all()
-        assertEquals(100, kept.size)
+        assertEquals(Constants.Drives.MAX_KEPT, kept.size)
         assertEquals("drive-100", kept.first().id)
         assertEquals("drive-1", kept.last().id)
     }
@@ -167,35 +159,16 @@ internal class StartedDrivesPersistenceTest : DatabaseTest() {
     }
 
     @Test
-    fun `the legacy DataStore key is ignored`() = runTest {
-        val dataStore = InMemoryDataStore()
-        dataStore.edit {
-            it[LEGACY_KEY] =
-                """[{"id":"first","routeId":"9c4e7a2d-1b3f-4c8e-8d5a-6f7b2e9c0a1d","startedAtEpochMillis":1794564930000,"plannedDurationSeconds":3900,"isRecorded":false}]"""
-        }
-
-        assertTrue(startedDrivesPersistence(dataStore).all().isEmpty())
-    }
-
-    @Test
-    fun `adding removes the legacy DataStore key`() = runTest {
-        val dataStore = InMemoryDataStore()
-        dataStore.edit { it[LEGACY_KEY] = "garbage" }
-
-        startedDrivesPersistence(dataStore).add(sampleDrive(id = "first"))
-
-        assertNull(dataStore.data.first()[LEGACY_KEY])
-    }
-
-    @Test
     fun `adding past the limit drops the oldest added, not the oldest started`() = runTest {
         val persistence = startedDrivesPersistence()
         persistence.add(sampleDrive(id = "a", startedAt = Instant.parse("2030-01-01T00:00:00Z")))
 
-        repeat(100) { persistence.add(sampleDrive(id = "drive-$it", startedAt = Instant.parse("2020-01-01T00:00:00Z"))) }
+        repeat(Constants.Drives.MAX_KEPT) {
+            persistence.add(sampleDrive(id = "drive-$it", startedAt = Instant.parse("2020-01-01T00:00:00Z")))
+        }
 
         val kept = persistence.all()
-        assertEquals(100, kept.size)
+        assertEquals(Constants.Drives.MAX_KEPT, kept.size)
         assertTrue(kept.none { it.id == "a" })
     }
 
@@ -231,13 +204,8 @@ internal class StartedDrivesPersistenceTest : DatabaseTest() {
         assertEquals(listOf(sampleDrive(id = "second"), sampleDrive(id = "first").copy(rating = Rating(Thumb.Up))), persistence.all())
     }
 
-    private fun startedDrivesPersistence(
-        dataStore: DataStore<Preferences> = InMemoryDataStore(),
-        database: PersistenceDatabase = database(),
-    ): StartedDrivesPersistence {
-        val json = PersistenceModule().provideJson()
-        return StartedDrivesPersistence(JsonPersistence(dataStore, json), database.startedDrivesDao(), json)
-    }
+    private fun startedDrivesPersistence(database: PersistenceDatabase = database()): StartedDrivesPersistence =
+        StartedDrivesPersistence(database.startedDrivesDao(), PersistenceModule().provideJson())
 
     private fun sampleDrive(
         id: String,
@@ -252,17 +220,4 @@ internal class StartedDrivesPersistenceTest : DatabaseTest() {
         isRecorded = isRecorded,
         isNotDriven = isNotDriven,
     )
-
-    private companion object {
-        val LEGACY_KEY = stringPreferencesKey("STARTED_DRIVES")
-    }
-
-    private class InMemoryDataStore : DataStore<Preferences> {
-        private val preferences = MutableStateFlow(emptyPreferences())
-
-        override val data: Flow<Preferences> = preferences
-
-        override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences =
-            transform(preferences.value).also { preferences.value = it }
-    }
 }
