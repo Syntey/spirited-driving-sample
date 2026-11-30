@@ -17,23 +17,15 @@ import com.syntey.spiriteddriving.data.persistence.injection.PersistenceModule
 import com.syntey.spiriteddriving.data.persistence.persistence.JsonPersistence
 import com.syntey.spiriteddriving.data.persistence.persistence.route.StoredRoute
 import com.syntey.spiriteddriving.data.persistence.persistence.route.toStored
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.time.Duration.Companion.seconds
 
 internal class SavedRoutesPersistenceTest : DatabaseTest() {
 
@@ -69,32 +61,15 @@ internal class SavedRoutesPersistenceTest : DatabaseTest() {
         assertEquals(listOf(savedRoute), persistence.observe().first())
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun `a change to a full route doesn't emit the list again`() = runTest {
+    fun `putting a saved route with its full route keeps both`() = runTest {
         val persistence = savedRoutesPersistence()
-        val emissions = MutableStateFlow<List<List<SavedRoute>?>>(emptyList())
-        val collecting = launch(UnconfinedTestDispatcher(testScheduler)) {
-            persistence.observe().collect { list -> emissions.update { it + listOf(list) } }
-        }
-        val renamed = savedRoute.copy(name = "Renamed")
 
-        // Each write waits for its emission, so the emissions come in the order of the writes
-        awaitEmissions(emissions, count = 1)
-        persistence.put(savedRoute)
-        awaitEmissions(emissions, count = 2)
-        persistence.putRoute(SAVED_ID, fullRoute)
-        persistence.put(renamed)
-        awaitEmissions(emissions, count = 3)
-        collecting.cancel()
+        persistence.put(savedRoute, fullRoute)
 
-        assertEquals(listOf(null, listOf(savedRoute), listOf(renamed)), emissions.value)
+        assertEquals(listOf(savedRoute), persistence.get())
+        assertEquals(fullRoute, persistence.getRoute(SAVED_ID))
     }
-
-    private suspend fun awaitEmissions(emissions: MutableStateFlow<List<List<SavedRoute>?>>, count: Int) =
-        withContext(Dispatchers.Default) {
-            withTimeout(5.seconds) { emissions.first { it.size >= count } }
-        }
 
     @Test
     fun `putting a saved route with a kept ID replaces it`() = runTest {

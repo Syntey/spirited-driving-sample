@@ -55,6 +55,10 @@ internal class SavedRoutesPersistence(
         savedRoutesDao.put(route.toEntity(position = 0))
     }
 
+    override suspend fun put(route: SavedRoute, fullRoute: Route) {
+        savedRoutesDao.put(route.toEntity(position = 0), detail(route.id, fullRoute))
+    }
+
     override suspend fun remove(id: SavedRouteId) {
         savedRoutesDao.remove(id.value)
     }
@@ -70,18 +74,18 @@ internal class SavedRoutesPersistence(
     }
 
     override suspend fun putRoute(id: SavedRouteId, route: Route) {
-        savedRoutesDao.upsertDetail(
-            SavedRouteDetailEntity(
-                savedRouteId = id.value,
-                route = json.encodeToString(StoredRoute.serializer(), route.toStored()),
-            ),
-        )
+        savedRoutesDao.upsertDetail(detail(id, route))
     }
 
     override suspend fun clear() {
         savedRoutesDao.clear()
         removeLegacyKeys()
     }
+
+    private fun detail(id: SavedRouteId, route: Route) = SavedRouteDetailEntity(
+        savedRouteId = id.value,
+        route = json.encodeToString(StoredRoute.serializer(), route.toStored()),
+    )
 
     private suspend fun removeLegacyKeys() {
         jsonPersistence.delete(LEGACY_LIST_KEY)
@@ -92,8 +96,8 @@ internal class SavedRoutesPersistence(
         const val SAVED_ROUTE_TABLE = "saved_route"
         const val META_TABLE = "saved_routes_meta"
 
-        // The saved routes used to be kept under these keys. They're removed on the next write and never read: the
-        // list is fetched again.
+        // The saved routes used to be kept under these keys. They're never read, the list is fetched again, and they're
+        // removed on the next replaceAll or clear.
         val LEGACY_LIST_KEY = stringPreferencesKey("SAVED_ROUTES")
         val LEGACY_DETAILS_KEY = stringPreferencesKey("SAVED_ROUTE_DETAILS")
     }

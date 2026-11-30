@@ -21,6 +21,9 @@ interface SavedRoutesCache {
     /** Adds [route], or replaces the kept one with its ID. Starts the list when nothing was kept yet. */
     suspend fun put(route: SavedRoute)
 
+    /** [put], and keeps [fullRoute] as its full route, both or neither. */
+    suspend fun put(route: SavedRoute, fullRoute: Route)
+
     /** Removes the saved route and its full route. */
     suspend fun remove(id: SavedRouteId)
 

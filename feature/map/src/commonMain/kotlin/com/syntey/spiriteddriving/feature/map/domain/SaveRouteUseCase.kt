@@ -41,8 +41,7 @@ internal class SaveRouteUseCase(private val savedRoutesSource: SavedRoutesSource
         }
 
         val saved = savedRoutesSource.save(args.route.id, name)
-        savedRoutesCache.put(saved)
-        savedRoutesCache.putRoute(saved.id, args.route)
+        savedRoutesCache.put(saved, args.route)
         return SaveRouteResult.Saved(saved)
     }
 

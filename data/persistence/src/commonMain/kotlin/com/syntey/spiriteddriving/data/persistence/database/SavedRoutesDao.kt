@@ -78,6 +78,13 @@ internal interface SavedRoutesDao {
         upsertMeta(SavedRoutesMetaEntity())
     }
 
+    /** [put], and keeps [detail] as the saved route's full route, in one write. */
+    @Transaction
+    suspend fun put(route: SavedRouteEntity, detail: SavedRouteDetailEntity) {
+        put(route)
+        upsertDetail(detail)
+    }
+
     @Transaction
     suspend fun remove(id: String) {
         deleteRoute(id)

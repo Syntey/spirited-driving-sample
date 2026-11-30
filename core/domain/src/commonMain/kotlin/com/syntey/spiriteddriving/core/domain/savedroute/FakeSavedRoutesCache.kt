@@ -33,6 +33,11 @@ class FakeSavedRoutesCache(routes: List<SavedRoute>? = null, fullRoutes: Map<Sav
         }
     }
 
+    override suspend fun put(route: SavedRoute, fullRoute: Route) {
+        put(route)
+        putRoute(route.id, fullRoute)
+    }
+
     override suspend fun remove(id: SavedRouteId) {
         list.value = list.value?.filterNot { it.id == id }
         fullRoutes = fullRoutes - id
