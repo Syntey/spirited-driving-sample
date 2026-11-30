@@ -175,9 +175,9 @@ action.
 
 ## Progress
 
-`CarSpinner`: a car seen from above, spinning like a drift, each turn springing into the next. It's the app's own, the
-same on both platforms, in buttons and wherever something loads. With Reduce Motion or animations off it pulses
-instead. Screen readers hear it as in progress.
+`CarSpinner`: a car seen from above, spinning like a drift, each turn springing softly into the next while the car
+breathes in and out on a slower beat of its own. It's the app's own, the same on both platforms, in buttons and wherever
+something loads. With Reduce Motion or animations off it fades in and out in place instead. Screen readers hear it as in progress.
 
 ## Icon buttons
 
