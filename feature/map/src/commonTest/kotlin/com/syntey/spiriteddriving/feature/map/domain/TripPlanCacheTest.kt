@@ -8,6 +8,7 @@ import com.syntey.spiriteddriving.core.domain.route.FakeRoutePlanner
 import com.syntey.spiriteddriving.core.domain.route.TripPlan
 import com.syntey.spiriteddriving.core.domain.route.TripRequest
 import com.syntey.spiriteddriving.core.domain.settings.CountryCode
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -22,77 +23,77 @@ class TripPlanCacheTest {
     private val earlyEnough = expiresAt - 2.hours
 
     @Test
-    fun `a plan is reused just over thirty minutes before it expires`() {
+    fun `a plan is reused just over thirty minutes before it expires`() = runTest {
         val cache = cacheWith(request(), plan)
 
         assertEquals(plan, cache.get(request(), at = expiresAt - 30.minutes - 1.seconds))
     }
 
     @Test
-    fun `a plan is not reused exactly thirty minutes before it expires`() {
+    fun `a plan is not reused exactly thirty minutes before it expires`() = runTest {
         val cache = cacheWith(request(), plan)
 
         assertNull(cache.get(request(), at = expiresAt - 30.minutes))
     }
 
     @Test
-    fun `a plan is not reused less than thirty minutes before it expires`() {
+    fun `a plan is not reused less than thirty minutes before it expires`() = runTest {
         val cache = cacheWith(request(), plan)
 
         assertNull(cache.get(request(), at = expiresAt - 10.minutes))
     }
 
     @Test
-    fun `a plan is not reused after it expires`() {
+    fun `a plan is not reused after it expires`() = runTest {
         val cache = cacheWith(request(), plan)
 
         assertNull(cache.get(request(), at = expiresAt + 1.seconds))
     }
 
     @Test
-    fun `a request with another start is not reused`() {
+    fun `a request with another start is not reused`() = runTest {
         val cache = cacheWith(request(), plan)
 
         assertNull(cache.get(request(start = otherPlace), at = earlyEnough))
     }
 
     @Test
-    fun `a request with another destination is not reused`() {
+    fun `a request with another destination is not reused`() = runTest {
         val cache = cacheWith(request(), plan)
 
         assertNull(cache.get(request(destination = otherPlace), at = earlyEnough))
     }
 
     @Test
-    fun `a request with another budget is not reused`() {
+    fun `a request with another budget is not reused`() = runTest {
         val cache = cacheWith(request(), plan)
 
         assertNull(cache.get(request(budget = Budget.Time(45.minutes)), at = earlyEnough))
     }
 
     @Test
-    fun `a request with another budget type is not reused`() {
+    fun `a request with another budget type is not reused`() = runTest {
         val cache = cacheWith(request(), plan)
 
         assertNull(cache.get(request(budget = Budget.Distance(30.kilometres)), at = earlyEnough))
     }
 
     @Test
-    fun `a request with other vignettes is not reused`() {
+    fun `a request with other vignettes is not reused`() = runTest {
         val cache = cacheWith(request(), plan)
 
         assertNull(cache.get(request(vignettes = setOf(CountryCode.Czechia)), at = earlyEnough))
     }
 
     @Test
-    fun `a request with another hand-off waypoint limit is not reused`() {
+    fun `a request with another hand-off waypoint limit is not reused`() = runTest {
         val cache = cacheWith(request(), plan)
 
         assertNull(cache.get(request(maxHandOffWaypoints = 4), at = earlyEnough))
     }
 
     @Test
-    fun `a later plan for a request replaces the earlier one`() {
+    fun `a later plan for a request replaces the earlier one`() = runTest {
         val later = plan.copy(closestFunRouteBudget = Budget.Time(60.minutes))
         val cache = TripPlanCache()
         cache.put(request(), plan)
@@ -102,7 +103,7 @@ class TripPlanCacheTest {
         assertEquals(later, cache.get(request(), at = earlyEnough))
     }
 
-    private fun cacheWith(request: TripRequest, plan: TripPlan) =
+    private suspend fun cacheWith(request: TripRequest, plan: TripPlan) =
         TripPlanCache().apply { put(request, plan) }
 
     private fun request(

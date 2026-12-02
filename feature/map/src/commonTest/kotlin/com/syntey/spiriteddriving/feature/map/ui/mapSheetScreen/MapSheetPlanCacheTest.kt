@@ -1,6 +1,7 @@
 package com.syntey.spiriteddriving.feature.map.ui.mapSheetScreen
 
 import com.syntey.spiriteddriving.core.domain.error.OfflineException
+import com.syntey.spiriteddriving.core.domain.geo.GeoPoint
 import com.syntey.spiriteddriving.core.domain.geo.Length.Companion.kilometres
 import com.syntey.spiriteddriving.core.domain.route.Budget
 import com.syntey.spiriteddriving.core.domain.route.BudgetKind
@@ -19,6 +20,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -145,6 +147,44 @@ class MapSheetPlanCacheTest {
         assertEquals(2, trip.routePlanner.requests.size)
         assertEquals(PlanningStatus.Planned, trip.shownPlanning.status)
     }
+
+    @Test
+    fun `a later location fix does not move a trip from my location off its first fix`() = runTest(main.dispatcher) {
+        val trip = planFromPrague(freshPlan())
+        val first = trip.shownPlanning.budget
+        sendFix(trip, nearbyFix)
+
+        trip.planning.actions.onBudgetClick(Budget.Time(60.minutes))
+        advanceUntilIdle()
+        trip.planning.actions.onBudgetClick(first)
+        advanceUntilIdle()
+
+        assertEquals(2, trip.routePlanner.requests.size)
+        assertEquals(listOf(Points.prague, Points.prague), trip.routePlanner.requests.map { it.start.location })
+    }
+
+    @Test
+    fun `My location after another start plans from the first fix and reuses its plan`() = runTest(main.dispatcher) {
+        val trip = planFromPrague(freshPlan())
+        sendFix(trip, nearbyFix)
+        trip.planning.actions.onStartClick()
+        trip.screen.actions.onSearchTextChange("karl")
+        advanceUntilIdle()
+        val other = trip.screen.viewState.value.suggestionRows.last { it.suggestion.isCovered }.suggestion
+        trip.screen.actions.onSuggestionClick(other)
+        advanceUntilIdle()
+
+        trip.planning.actions.onStartClick()
+        trip.screen.actions.onMyLocationClick()
+        advanceUntilIdle()
+
+        assertEquals(2, trip.routePlanner.requests.size)
+        assertEquals(other.place.location, trip.routePlanner.requests.last().start.location)
+        assertNull(trip.shownPlanning.start)
+        assertEquals(PlanningStatus.Planned, trip.shownPlanning.status)
+    }
+
+    private val nearbyFix = GeoPoint(latitude = 50.0756, longitude = 14.4379)
 
     private val MapSheetFixture.shownPlanning: RoutePlanningState
         get() = checkNotNull(planningState?.planning)
