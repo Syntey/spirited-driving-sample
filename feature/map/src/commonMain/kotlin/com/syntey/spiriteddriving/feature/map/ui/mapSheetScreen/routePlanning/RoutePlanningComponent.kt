@@ -37,6 +37,7 @@ import com.syntey.spiriteddriving.feature.map.tools.inUnit
 import com.syntey.spiriteddriving.feature.map.ui.mapSheetScreen.MapSheetHost
 import com.syntey.spiriteddriving.feature.map.ui.mapSheetScreen.placeSearch.PlaceSearchComponent
 import com.syntey.spiriteddriving.feature.map.ui.mapSheetScreen.placeSearch.PlaceSearchComponentFactory
+import kotlin.time.Clock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -314,6 +315,7 @@ internal class RoutePlanningComponent(
             start = start,
             destination = forBackend(planning.destination),
             budget = planning.budget,
+            at = Clock.System.now(),
         )
         planTripUseCase.execute(args) {
             onSuccess { plan ->

@@ -74,6 +74,7 @@ import com.syntey.spiriteddriving.feature.map.domain.ObserveVignettesUseCase
 import com.syntey.spiriteddriving.feature.map.domain.OpenLocationSettingsUseCase
 import com.syntey.spiriteddriving.feature.map.domain.OpenMapsAppStoreUseCase
 import com.syntey.spiriteddriving.feature.map.domain.PlanTripUseCase
+import com.syntey.spiriteddriving.feature.map.domain.TripPlanCache
 import com.syntey.spiriteddriving.feature.map.domain.RateDriveUseCase
 import com.syntey.spiriteddriving.feature.map.domain.RecordingClosedNotes
 import com.syntey.spiriteddriving.feature.map.domain.RemoveRecentPlaceUseCase
@@ -214,7 +215,8 @@ internal fun TestScope.mapSheetFixture(
                         componentContext = context,
                         host = host,
                         args = args,
-                        planTripUseCase = PlanTripUseCase(routePlanner, vignettes),
+                        // A new cache per route planning, as the app gives each one its own
+                        planTripUseCase = PlanTripUseCase(routePlanner, vignettes, TripPlanCache()),
                         getBudgetChoiceUseCase = GetBudgetChoiceUseCase(budgetSettings),
                         saveBudgetChoiceUseCase = SaveBudgetChoiceUseCase(budgetSettings),
                         observeDistanceUnitUseCase = ObserveDistanceUnitUseCase(distanceUnits, platform),
@@ -344,7 +346,12 @@ internal class SwitchableRoutePlanner(private val answers: RoutePlanner) : Route
 
     var plan: TripPlan? = null
 
+    /** The requests the planner was asked, failed ones included. */
+    val requests: List<TripRequest>
+        field = mutableListOf<TripRequest>()
+
     override suspend fun plan(request: TripRequest): TripPlan {
+        requests += request
         failure?.let { throw it }
         return plan ?: answers.plan(request)
     }

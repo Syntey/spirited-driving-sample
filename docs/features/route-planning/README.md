@@ -16,7 +16,7 @@ The core of the app: from a start, a destination and a detour budget to a list o
 
 ## Rules
 
-- Changing the start, the destination or the budget plans again.
+- Changing the start, the destination or the budget plans again. A plan the same trip already got in the last 3.5 hours shows again without planning.
 - Budgets are absolute: minutes, km or miles on top of the fastest route, not a percentage of it.
 - Each route has its own colour and number, the same on the map and in the list.
 - How fun a route is uses one scale for every route, the fastest one included, so routes can be compared.
