@@ -37,6 +37,7 @@ import com.syntey.spiriteddriving.feature.map.tools.inUnit
 import com.syntey.spiriteddriving.feature.map.ui.mapSheetScreen.MapSheetHost
 import com.syntey.spiriteddriving.feature.map.ui.mapSheetScreen.placeSearch.PlaceSearchComponent
 import com.syntey.spiriteddriving.feature.map.ui.mapSheetScreen.placeSearch.PlaceSearchComponentFactory
+import kotlin.time.Clock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -123,6 +124,9 @@ internal class RoutePlanningComponent(
     val isStartSearchOpen: Boolean get() = startSearch != null
 
     override val actions: RoutePlanningScreen.Actions = this
+
+    // Set by the first plan from my location, so later fixes don't change the key of the trip's plans
+    private var frozenMyLocation: GeoPoint? = null
 
     // Back closes the start search first, then planning; the step's own handler wins over the parent's while it's on top
     private val backCallback = BackCallback {
@@ -300,6 +304,10 @@ internal class RoutePlanningComponent(
         if (waits && planning.plan == null) plan()
     }
 
+    // The first fix a plan from my location sees is the start for the rest of the route planning
+    private fun myLocation(): GeoPoint? =
+        frozenMyLocation ?: componentState.value.userLocation?.also { frozenMyLocation = it }
+
     // Each plan cancels the one before, so a retry or a new budget never shows an older answer
     private fun plan() {
         // The step plans when it closes, so there's nothing to show the plan in until then
@@ -309,11 +317,12 @@ internal class RoutePlanningComponent(
             it.copy(planning = planning.copy(status = PlanningStatus.Planning, plan = null, selectedRouteId = null))
         }
         val start = planning.start?.let(::forBackend)
-            ?: Place(name = null, area = null, location = componentState.value.userLocation ?: return)
+            ?: Place(name = null, area = null, location = myLocation() ?: return)
         val args = PlanTripUseCase.Args(
             start = start,
             destination = forBackend(planning.destination),
             budget = planning.budget,
+            at = Clock.System.now(),
         )
         planTripUseCase.execute(args) {
             onSuccess { plan ->

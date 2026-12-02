@@ -10,6 +10,7 @@ import com.syntey.spiriteddriving.core.domain.settings.VignetteSettings
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 
 class PlanTripUseCaseTest {
@@ -73,5 +74,7 @@ class PlanTripUseCaseTest {
     }
 
     private suspend fun planUseCase(planner: FakeRoutePlanner, vignetteSettings: VignetteSettings) =
-        PlanTripUseCase(planner, vignetteSettings).build(PlanTripUseCase.Args(start = start, destination = destination, budget = budget))
+        PlanTripUseCase(planner, vignetteSettings, TripPlanCache()).build(
+            PlanTripUseCase.Args(start = start, destination = destination, budget = budget, at = Clock.System.now()),
+        )
 }

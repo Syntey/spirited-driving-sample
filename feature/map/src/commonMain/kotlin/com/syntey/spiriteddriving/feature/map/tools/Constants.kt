@@ -44,6 +44,9 @@ internal object Constants {
     object Trip {
         // Google Maps takes 9 waypoints; Apple Maps' limit isn't documented, so it gets the same until measured on a device
         const val HAND_OFF_WAYPOINTS = 9
+
+        /** A remembered plan is reused only while it has more than this left before it expires on the backend. */
+        val PLAN_REUSE_MARGIN = 30.minutes
     }
 
     object Drive {
