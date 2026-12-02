@@ -38,6 +38,10 @@ It's built for drivers of light, affordable sports cars, and for anyone who enjo
 - **Route planning:** a budget in minutes or kilometres gives you the fastest route and fun routes within the
   budget. Each route shows its extra time, distance, kilometres of curvy road and metres climbed.
 - **Drive:** the chosen route opens in Google Maps or Apple Maps with its waypoints, for turn-by-turn guidance.
+- **Drive feedback:** after a drive on a fun route, a thumbs up or down with optional reasons, and a quiet reminder
+  at about the planned arrival time.
+- **Saved routes and trip history:** keep a route to drive later, or find a past drive to drive it again. Both sync
+  across devices and open offline.
 - **Account:** sign in with Google, and delete the account from the app. Sign in with Apple is next.
 
 The product design, features and what's next are in [docs/overview.md](docs/overview.md).
@@ -73,7 +77,7 @@ What the project shows:
 | Presentation   | [Decompose](https://arkivanov.github.io/Decompose/) with [Arkitekt](https://github.com/futuredapp/arkitekt), [Haze](https://github.com/chrisbanes/haze) for glass |
 | DI             | Koin                                                                                                        |
 | Network        | Ktor, Ktorfit, BuildKonfig flavors                                                                          |
-| Storage        | DataStore                                                                                                   |
+| Storage        | Room, DataStore                                                                                             |
 | Resources      | moko-resources, Phosphor icons                                                                              |
 | Maps           | maps-compose (Google Maps) on Android, MapKit on iOS                                                        |
 | Firebase       | Authentication, App Check, Crashlytics with [NSExceptionKt](https://github.com/rickclephas/NSExceptionKt) on iOS |
@@ -94,7 +98,7 @@ What the project shows:
 
 - **`:feature:*`** holds a feature's components, Compose screens and iOS view controllers: `:feature:onboarding`
   (first launch), `:feature:map` (the map, search and route planning), `:feature:profile` (profile, settings and
-  account) and `:feature:routes` (saved routes). It depends on `:core:*` modules only, so features
+  account) and `:feature:routes` (saved routes and trip history). It depends on `:core:*` modules only, so features
   never see each other or the data implementations.
 - **`:data:*`** holds the network client and local storage, and implements the interfaces in `:core:domain`. It
   depends on `:core:*` modules only.
